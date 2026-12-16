@@ -1,0 +1,20 @@
+# Pings the live MVP every 10 minutes so Render's free plan does not put it to sleep
+# (it sleeps after 15 minutes without requests). /healthz is public and does not call the AI model.
+name: Keep site awake
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping /healthz
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 --retry-all-errors --max-time 90 \
+            https://regulatory-support-copilot.onrender.com/healthz
